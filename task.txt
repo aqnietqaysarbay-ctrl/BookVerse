@@ -1,0 +1,34 @@
+🧭 GOS Exam Task: Book Library Landing Page
+
+Your task:
+Create a one-page landing website that presents a catalog of books. 
+You must dynamically load the book data from a local data.json file and render each book using HTML, CSS, and JavaScript.
+
+🧱 Requirements:
+
+1. HTML – Use semantic structure: header, main section, footer.
+2. CSS – Layout books using Flexbox or Grid. Apply modern, readable styling.
+3. Responsive Design – Page must adapt to mobile, tablet, and desktop sizes.
+4. JavaScript – You must:
+   - Load and display all book entries from data.json
+   - Render each book card (title, author, genre, etc.)
+   - Include a dark mode toggle
+   - Add a filter or search to filter books by title or genre
+   - Create a carousel/slider to scroll through highlighted books
+   - Show a modal with full book description when clicking on a card
+
+🔧 File Structure:
+
+/YourFolder/
+├── index.html
+├── data.json
+└── assets/
+    ├── 1984.jpg
+    ├── mockingbird.jpg
+    ├── ...
+
+📝 Notes:
+- All code (HTML, CSS, JS) must be written inside a single file: index.html.
+- Use only images from the provided assets/ folder.
+- Do not use any external libraries or templates.
+- Internet access is not allowed during the exam.

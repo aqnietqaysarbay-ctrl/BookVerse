@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div id="container">
+      <div class="item">
+        <span>Japan Tour</span>
+        <button class="remove-btn">Remove</button>
+      </div>
+      <div class="item">
+        <span>France Tour</span>
+        <button class="remove-btn">Remove</button>
+      </div>
+    </div>
+    <script>
+      let container = document.querySelector("#container");
+
+      container.addEventListener("click", function (event) {
+        // 1. Check if the clicked element has the class 'remove-btn'
+        if (event.target.classList.contains("remove-btn")) {
+          // 2. Find the closest '.item' parent and delete it
+          event.target.closest(".item").remove();
+        }
+      }); 
+    </script>
+  </body>
+</html>

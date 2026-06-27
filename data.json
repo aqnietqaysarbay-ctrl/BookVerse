@@ -1,0 +1,100 @@
+[
+    {
+        "title": "1984",
+        "author": "George Orwell",
+        "year": 1949,
+        "genre": "Dystopian",
+        "rating": 4.9,
+        "tags": [
+            "Classic",
+            "Political",
+            "Thought-provoking"
+        ],
+        "image": "1984.jpg",
+        "description": "A chilling depiction of a totalitarian regime and surveillance state."
+    },
+    {
+        "title": "To Kill a Mockingbird",
+        "author": "Harper Lee",
+        "year": 1960,
+        "genre": "Fiction",
+        "rating": 4.8,
+        "tags": [
+            "Justice",
+            "Race",
+            "Coming-of-age"
+        ],
+        "image": "mockingbird.jpg",
+        "description": "A powerful story of racial injustice and moral growth in the American South."
+    },
+    {
+        "title": "The Great Gatsby",
+        "author": "F. Scott Fitzgerald",
+        "year": 1925,
+        "genre": "Tragedy",
+        "rating": 4.6,
+        "tags": [
+            "Classic",
+            "Wealth",
+            "Love"
+        ],
+        "image": "gatsby.jpg",
+        "description": "A tale of ambition and loss set in the roaring 1920s."
+    },
+    {
+        "title": "Pride and Prejudice",
+        "author": "Jane Austen",
+        "year": 1813,
+        "genre": "Romance",
+        "rating": 4.7,
+        "tags": [
+            "Women",
+            "Society",
+            "Marriage"
+        ],
+        "image": "pride_prejudice.jpg",
+        "description": "A witty commentary on class and relationships in 19th-century England."
+    },
+    {
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "year": 1937,
+        "genre": "Fantasy",
+        "rating": 4.9,
+        "tags": [
+            "Adventure",
+            "Dragons",
+            "Hero\u2019s journey"
+        ],
+        "image": "hobbit.jpg",
+        "description": "A hobbit\u2019s adventurous quest through Middle-earth with dwarves and a wizard."
+    },
+    {
+        "title": "The Alchemist",
+        "author": "Paulo Coelho",
+        "year": 1988,
+        "genre": "Philosophical",
+        "rating": 4.5,
+        "tags": [
+            "Dreams",
+            "Journey",
+            "Spirituality"
+        ],
+        "image": "alchemist.jpg",
+        "description": "A philosophical fable about following your dreams and listening to your heart."
+    },
+    {
+        "title": "Brave New World",
+        "author": "Aldous Huxley",
+        "year": 1932,
+        "genre": "Science Fiction",
+        "rating": 4.4,
+        "tags": [
+            "Future",
+            "Control",
+            "Society"
+        ],
+        "image": "bravenewworld.jpg",
+        "description": "A disturbing look into a genetically engineered, pleasure-driven society."
+    }
+]
