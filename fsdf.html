@@ -16,16 +16,6 @@
         <button class="remove-btn">Remove</button>
       </div>
     </div>
-    <script>
-      let container = document.querySelector("#container");
-
-      container.addEventListener("click", function (event) {
-        // 1. Check if the clicked element has the class 'remove-btn'
-        if (event.target.classList.contains("remove-btn")) {
-          // 2. Find the closest '.item' parent and delete it
-          event.target.closest(".item").remove();
-        }
-      }); 
-    </script>
+    <script type="module" src="/src/fsdf.ts"></script>
   </body>
 </html>

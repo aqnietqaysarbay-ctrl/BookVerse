@@ -838,6 +838,102 @@
         border-top: 1px solid rgba(255, 255, 255, 0.1);
       }
 
+      .auth-modal {
+        z-index: 30;
+      }
+
+      .auth-box {
+        position: relative;
+        width: min(460px, 100%);
+        padding: clamp(24px, 6vw, 40px);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface-strong);
+        color: var(--text);
+        box-shadow: var(--shadow);
+      }
+
+      .auth-box > .eyebrow {
+        margin-bottom: 8px;
+      }
+
+      .auth-box h2 {
+        font-size: 2rem;
+      }
+
+      .auth-intro,
+      .auth-note {
+        margin-top: 8px;
+        color: var(--muted);
+      }
+
+      .auth-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 1.5rem;
+      }
+
+      .auth-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 24px 0 18px;
+        padding: 5px;
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+
+      .auth-tab {
+        padding: 10px;
+        border-radius: calc(var(--radius) - 2px);
+        background: transparent;
+        color: var(--muted);
+        font-weight: 800;
+      }
+
+      .auth-tab.active {
+        background: var(--surface-strong);
+        color: var(--accent-strong);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+
+      .auth-field {
+        display: grid;
+        gap: 7px;
+        margin: 14px 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .auth-field.hidden {
+        display: none;
+      }
+
+      .auth-status {
+        min-height: 24px;
+        margin: 8px 0;
+        color: var(--rose);
+        font-size: 0.92rem;
+      }
+
+      .auth-submit {
+        width: 100%;
+        border: 0;
+      }
+
+      .auth-note {
+        margin-top: 16px;
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
       @media (max-width: 860px) {
         .navbar,
         .nav-links,
@@ -961,6 +1057,7 @@
           <li><a href="#featured">Featured</a></li>
           <li><a href="#library">Library</a></li>
           <li><a href="#footer">Info</a></li>
+          <li><button class="theme-toggle account-button" id="accountBtn" type="button">Sign in</button></li>
           <li><button class="theme-toggle" id="darkModeBtn" type="button">Dark Mode</button></li>
         </ul>
       </nav>
@@ -1087,6 +1184,27 @@
       <div class="modalBox" role="document"></div>
     </div>
 
+    <div class="modal auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <section class="auth-box">
+        <button class="auth-close" type="button" aria-label="Close sign in">&times;</button>
+        <p class="eyebrow">BOOKVERSE ACCOUNT</p>
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="auth-intro">Sign in to keep your favorite books with your account.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Account action">
+          <button class="auth-tab active" type="button" data-auth-mode="login" role="tab" aria-selected="true">Sign in</button>
+          <button class="auth-tab" type="button" data-auth-mode="register" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="authForm">
+          <label class="auth-field name-field hidden"><span>Your name</span><input name="name" autocomplete="name" minlength="2" maxlength="80" placeholder="Your name" /></label>
+          <label class="auth-field"><span>Email address</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+          <label class="auth-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" /></label>
+          <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+          <button class="btn btn-primary auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="auth-note">Your password is stored securely as a hash.</p>
+      </section>
+    </div>
+
     <footer id="footer">
       <div class="footer-container">
         <div>
@@ -1115,317 +1233,6 @@
       <div class="copyright">© 2026 BookVerse Library. All Rights Reserved.</div>
     </footer>
 
-    <script>
-      const booksContainer = document.getElementById("booksContainer");
-      const slider = document.querySelector(".slider");
-      const carouselTrack = document.querySelector(".carouselTrack");
-      const carouselDots = document.querySelector(".carouselDots");
-      const input = document.getElementById("search");
-      const select = document.getElementById("genreFilter");
-      const sortSelect = document.getElementById("sortSelect");
-      const resultCount = document.getElementById("resultCount");
-      const resetBtn = document.getElementById("resetBtn");
-      const modal = document.getElementById("bookModal");
-      const modalBox = modal.querySelector(".modalBox");
-      const themeBtn = document.getElementById("darkModeBtn");
-      const favoriteCount = document.getElementById("favoriteCount");
-
-      let books = [];
-      let currentSlide = 0;
-      let carouselTimer;
-      const favorites = new Set(JSON.parse(localStorage.getItem("bookverse-favorites") || "[]"));
-
-      function escapeHtml(value) {
-        return String(value)
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;")
-          .replaceAll("'", "&#039;");
-      }
-
-      function bookId(book) {
-        return book.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      }
-
-      function saveFavorites() {
-        localStorage.setItem("bookverse-favorites", JSON.stringify([...favorites]));
-        favoriteCount.textContent = favorites.size;
-      }
-
-      function getStars(rating) {
-        const rounded = Math.round(rating);
-        return "★★★★★".slice(0, rounded) + "☆☆☆☆☆".slice(0, 5 - rounded);
-      }
-
-      function populateGenres() {
-        const genres = [...new Set(books.map((book) => book.genre))].sort();
-        select.innerHTML = '<option value="">All Genres</option>';
-        genres.forEach((genre) => {
-          select.innerHTML += `<option value="${escapeHtml(genre)}">${escapeHtml(genre)}</option>`;
-        });
-      }
-
-      function updateStats() {
-        const genres = new Set(books.map((book) => book.genre));
-        const average = books.reduce((sum, book) => sum + Number(book.rating), 0) / books.length;
-        document.getElementById("bookCount").textContent = books.length;
-        document.getElementById("genreCount").textContent = genres.size;
-        document.getElementById("avgRating").textContent = average.toFixed(1);
-        favoriteCount.textContent = favorites.size;
-      }
-
-      function createBookCard(book) {
-        const id = bookId(book);
-        const isFavorite = favorites.has(id);
-        const card = document.createElement("article");
-        card.className = "book-card";
-        card.tabIndex = 0;
-        card.innerHTML = `
-          <div class="cover-wrap">
-            <img src="assets/${escapeHtml(book.image)}" alt="${escapeHtml(book.title)} cover">
-            <button class="favorite-btn ${isFavorite ? "active" : ""}" type="button" aria-label="Toggle favorite for ${escapeHtml(book.title)}">
-              ${isFavorite ? "♥" : "♡"}
-            </button>
-          </div>
-          <div class="book-content">
-            <h3>${escapeHtml(book.title)}</h3>
-            <p class="book-meta">${escapeHtml(book.author)} · ${escapeHtml(book.year)}</p>
-            <p class="book-meta">${escapeHtml(book.genre)}</p>
-            <div class="tags">
-              ${book.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
-            </div>
-            <div class="rating">
-              <span class="stars" aria-label="${escapeHtml(book.rating)} out of 5">${getStars(book.rating)}</span>
-              <strong>${escapeHtml(book.rating)}</strong>
-            </div>
-          </div>
-        `;
-
-        card.addEventListener("click", () => openModal(book));
-        card.addEventListener("keydown", (event) => {
-          if (event.key === "Enter") openModal(book);
-        });
-
-        card.querySelector(".favorite-btn").addEventListener("click", (event) => {
-          event.stopPropagation();
-          toggleFavorite(book);
-        });
-
-        return card;
-      }
-
-      function getFilteredBooks() {
-        const query = input.value.trim().toLowerCase();
-        const genre = select.value;
-
-        const filtered = books.filter((book) => {
-          const searchable = [book.title, book.author, book.genre, book.year, ...book.tags]
-            .join(" ")
-            .toLowerCase();
-          return searchable.includes(query) && (!genre || book.genre === genre);
-        });
-
-        return filtered.sort((a, b) => {
-          if (sortSelect.value === "title") return a.title.localeCompare(b.title);
-          if (sortSelect.value === "year-old") return a.year - b.year;
-          if (sortSelect.value === "year-new") return b.year - a.year;
-          if (sortSelect.value === "favorites") {
-            return Number(favorites.has(bookId(b))) - Number(favorites.has(bookId(a)));
-          }
-          return b.rating - a.rating;
-        });
-      }
-
-      function renderBooks() {
-        const filtered = getFilteredBooks();
-        booksContainer.innerHTML = "";
-
-        if (!filtered.length) {
-          booksContainer.innerHTML = `
-            <div class="empty-state">
-              <h3>No books found</h3>
-              <p>Try a different search term, genre, or sort option.</p>
-            </div>
-          `;
-        } else {
-          filtered.forEach((book) => booksContainer.appendChild(createBookCard(book)));
-        }
-
-        resultCount.textContent = `${filtered.length} of ${books.length} books shown`;
-      }
-
-      function renderFeatured() {
-        const featured = [...books].sort((a, b) => b.rating - a.rating).slice(0, 5);
-        slider.innerHTML = "";
-        carouselTrack.innerHTML = "";
-        carouselDots.innerHTML = "";
-
-        featured.forEach((book, index) => {
-          carouselTrack.innerHTML += `
-            <div class="carouselSlide">
-              <img src="assets/${escapeHtml(book.image)}" alt="${escapeHtml(book.title)}">
-              <div class="carouselInfo">
-                <h3>${escapeHtml(book.title)}</h3>
-                <p>${escapeHtml(book.description)}</p>
-                <div class="meta-row">
-                  <span class="pill">${escapeHtml(book.author)}</span>
-                  <span class="pill">${escapeHtml(book.genre)}</span>
-                  <span class="pill">★ ${escapeHtml(book.rating)}</span>
-                </div>
-              </div>
-            </div>
-          `;
-
-          carouselDots.innerHTML += `<button class="dot ${index === 0 ? "active" : ""}" type="button" aria-label="Go to slide ${index + 1}"></button>`;
-
-          const slide = document.createElement("article");
-          slide.className = "slide";
-          slide.innerHTML = `
-            <img src="assets/${escapeHtml(book.image)}" alt="${escapeHtml(book.title)} cover">
-            <div class="slide-text">
-              <h3>${escapeHtml(book.title)}</h3>
-              <p>${escapeHtml(book.author)} · ★ ${escapeHtml(book.rating)}</p>
-            </div>
-          `;
-          slide.addEventListener("click", () => openModal(book));
-          slider.appendChild(slide);
-        });
-
-        document.querySelectorAll(".dot").forEach((dot, index) => {
-          dot.addEventListener("click", () => {
-            currentSlide = index;
-            showSlide();
-            restartCarousel();
-          });
-        });
-
-        showSlide();
-        restartCarousel();
-      }
-
-      function showSlide() {
-        const slides = document.querySelectorAll(".carouselSlide");
-        if (!slides.length) return;
-        currentSlide = (currentSlide + slides.length) % slides.length;
-        carouselTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
-        document.querySelectorAll(".dot").forEach((dot, index) => {
-          dot.classList.toggle("active", index === currentSlide);
-        });
-      }
-
-      function restartCarousel() {
-        clearInterval(carouselTimer);
-        carouselTimer = setInterval(() => {
-          currentSlide++;
-          showSlide();
-        }, 4500);
-      }
-
-      function openModal(book) {
-        const id = bookId(book);
-        const isFavorite = favorites.has(id);
-        modalBox.innerHTML = `
-          <div class="modal-cover">
-            <img src="assets/${escapeHtml(book.image)}" alt="${escapeHtml(book.title)} cover">
-          </div>
-          <div class="modal-text">
-            <button class="close" type="button" aria-label="Close modal">&times;</button>
-            <h3>${escapeHtml(book.title)}</h3>
-            <p class="book-meta">${escapeHtml(book.author)}</p>
-            <p class="modal-description">${escapeHtml(book.description)}</p>
-            <div class="detail-list">
-              <div class="detail"><span>Genre</span>${escapeHtml(book.genre)}</div>
-              <div class="detail"><span>Year</span>${escapeHtml(book.year)}</div>
-              <div class="detail"><span>Rating</span>${escapeHtml(book.rating)} / 5</div>
-              <div class="detail"><span>Status</span>${isFavorite ? "Favorite" : "Not saved"}</div>
-            </div>
-            <div class="tags">
-              ${book.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
-            </div>
-            <button class="btn btn-primary modal-favorite" type="button">${isFavorite ? "Remove Favorite" : "Add Favorite"}</button>
-          </div>
-        `;
-
-        modal.classList.add("show");
-        modal.setAttribute("aria-hidden", "false");
-        document.body.classList.add("modal-open");
-        modal.querySelector(".close").focus();
-        modal.querySelector(".close").addEventListener("click", closeModal);
-        modal.querySelector(".modal-favorite").addEventListener("click", () => {
-          toggleFavorite(book);
-          openModal(book);
-        });
-      }
-
-      function closeModal() {
-        modal.classList.remove("show");
-        modal.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("modal-open");
-      }
-
-      function toggleFavorite(book) {
-        const id = bookId(book);
-        if (favorites.has(id)) {
-          favorites.delete(id);
-        } else {
-          favorites.add(id);
-        }
-        saveFavorites();
-        renderBooks();
-      }
-
-      async function loadData() {
-        try {
-          const response = await fetch("data.json");
-          books = await response.json();
-          populateGenres();
-          updateStats();
-          renderFeatured();
-          renderBooks();
-        } catch (error) {
-          resultCount.textContent = "Could not load the book data.";
-          console.error(error);
-        }
-      }
-
-      document.querySelector(".next").addEventListener("click", () => {
-        currentSlide++;
-        showSlide();
-        restartCarousel();
-      });
-
-      document.querySelector(".prev").addEventListener("click", () => {
-        currentSlide--;
-        showSlide();
-        restartCarousel();
-      });
-
-      input.addEventListener("input", renderBooks);
-      select.addEventListener("change", renderBooks);
-      sortSelect.addEventListener("change", renderBooks);
-
-      resetBtn.addEventListener("click", () => {
-        input.value = "";
-        select.value = "";
-        sortSelect.value = "rating";
-        renderBooks();
-      });
-
-      modal.addEventListener("click", (event) => {
-        if (event.target === modal) closeModal();
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && modal.classList.contains("show")) closeModal();
-      });
-
-      themeBtn.addEventListener("click", () => {
-        document.body.classList.toggle("dark");
-        themeBtn.textContent = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
-      });
-
-      loadData();
-    </script>
+    <script type="module" src="/build/main.js"></script>
   </body>
 </html>
