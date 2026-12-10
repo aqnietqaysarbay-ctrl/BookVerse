@@ -934,6 +934,82 @@
         text-align: center;
       }
 
+      /* Reading buttons and buy link in the book window */
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .btn-light {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--line);
+        text-decoration: none;
+      }
+
+      .btn-light.active {
+        border-color: var(--accent-strong);
+        color: var(--accent-strong);
+      }
+
+      .modal-note {
+        min-height: 22px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* Profile window */
+      .profile-box {
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .profile-heading {
+        margin: 22px 0 10px;
+        font-size: 1.05rem;
+      }
+
+      .profile-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .profile-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        cursor: pointer;
+      }
+
+      .profile-list li span {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .profile-list li.profile-empty {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        cursor: default;
+      }
+
+      .profile-signout {
+        width: 100%;
+        margin-top: 24px;
+        border: 0;
+      }
+
       @media (max-width: 860px) {
         .navbar,
         .nav-links,
@@ -1202,6 +1278,27 @@
           <button class="btn btn-primary auth-submit" type="submit">Sign in</button>
         </form>
         <p class="auth-note">Your password is stored securely as a hash.</p>
+      </section>
+    </div>
+
+    <div class="modal auth-modal" id="profileModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="profileName">
+      <section class="auth-box profile-box">
+        <button class="auth-close profile-close" type="button" aria-label="Close profile">&times;</button>
+        <p class="eyebrow">YOUR PROFILE</p>
+        <h2 id="profileName">Profile</h2>
+        <p class="auth-intro" id="profileEmail"></p>
+        <p class="auth-status" id="profileStatus" role="status" aria-live="polite"></p>
+
+        <h3 class="profile-heading">📖 Reading now</h3>
+        <ul class="profile-list" id="profileReading"></ul>
+
+        <h3 class="profile-heading">✓ Finished</h3>
+        <ul class="profile-list" id="profileFinished"></ul>
+
+        <h3 class="profile-heading">♥ Favorites</h3>
+        <ul class="profile-list" id="profileFavorites"></ul>
+
+        <button class="btn btn-primary profile-signout" id="signOutBtn" type="button">Sign out</button>
       </section>
     </div>
 

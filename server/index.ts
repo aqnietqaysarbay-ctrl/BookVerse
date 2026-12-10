@@ -51,6 +51,10 @@ const favoritesSchema = z.object({
     .max(100, "Too many favorites"),
 });
 
+const readingSchema = z.object({
+  status: z.enum(["reading", "finished"], "Status must be reading or finished"),
+});
+
 
 const tokenSchema = z.object({
   userId: z.number(),
@@ -376,6 +380,184 @@ app.put("/api/favorites", async (req, res) => {
     console.error("SAVE FAVORITES ERROR:", error);
     res.status(500).json({
       error: "Could not save favorites",
+    });
+  }
+});
+
+////////// GET PROFILE
+app.get("/api/profile", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in to use your account",
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userID },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        error: "Account not found",
+      });
+    }
+
+    const readings = await prisma.reading.findMany({
+      where: { userId: userID },
+      include: { book: true },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    const favorites = await prisma.favorite.findMany({
+      where: { userId: userID },
+      include: { book: true },
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Split the readings into two lists
+    const reading = [];
+    const finished = [];
+    for (const item of readings) {
+      if (item.status === "finished") {
+        finished.push(item.book);
+      } else {
+        reading.push(item.book);
+      }
+    }
+
+    const favoriteBooks = [];
+    for (const favorite of favorites) {
+      favoriteBooks.push(favorite.book);
+    }
+
+    res.status(200).json({
+      user: user,
+      reading: reading,
+      finished: finished,
+      favorites: favoriteBooks,
+    });
+  } catch (error) {
+    console.error("GET PROFILE ERROR:", error);
+    res.status(500).json({
+      error: "Could not load your profile",
+    });
+  }
+});
+
+////////// SAVE READING STATUS
+app.put("/api/reading/:slug", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in to use your account",
+      });
+    }
+
+    const result = readingSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Status must be reading or finished",
+        errors: result.error.issues,
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userID },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        error: "Account not found",
+      });
+    }
+
+    const book = await prisma.book.findUnique({
+      where: { slug: req.params.slug },
+    });
+
+    if (!book) {
+      return res.status(404).json({
+        error: "Book not found",
+      });
+    }
+
+    // upsert = change the status if this book is already in the list,
+    // or add a new row if it is not
+    const reading = await prisma.reading.upsert({
+      where: {
+        userId_bookId: { userId: userID, bookId: book.id },
+      },
+      update: {
+        status: result.data.status,
+      },
+      create: {
+        userId: userID,
+        bookId: book.id,
+        status: result.data.status,
+      },
+    });
+
+    res.status(200).json({
+      slug: book.slug,
+      status: reading.status,
+    });
+  } catch (error) {
+    console.error("SAVE READING ERROR:", error);
+    res.status(500).json({
+      error: "Could not save reading status",
+    });
+  }
+});
+
+////////// DELETE READING STATUS
+app.delete("/api/reading/:slug", async (req, res) => {
+  try {
+    const userID = getUserId(req);
+
+    if (!userID) {
+      return res.status(401).json({
+        error: "Sign in to use your account",
+      });
+    }
+
+    const book = await prisma.book.findUnique({
+      where: { slug: req.params.slug },
+    });
+
+    if (!book) {
+      return res.status(404).json({
+        error: "Book not found",
+      });
+    }
+
+    const deleted = await prisma.reading.deleteMany({
+      where: { userId: userID, bookId: book.id },
+    });
+
+    if (deleted.count === 0) {
+      return res.status(404).json({
+        error: "This book is not in your reading list",
+      });
+    }
+
+    res.status(200).json({
+      message: "Removed from your reading list",
+    });
+  } catch (error) {
+    console.error("DELETE READING ERROR:", error);
+    res.status(500).json({
+      error: "Could not remove reading status",
     });
   }
 });

@@ -13,6 +13,7 @@ const bookSchema = z.object({
   tags: z.array(z.string()),
   image: z.string(),
   description: z.string(),
+  buyUrl: z.url().optional(),
 });
 
 async function main() {

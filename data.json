@@ -11,7 +11,8 @@
             "Thought-provoking"
         ],
         "image": "1984.jpg",
-        "description": "A chilling depiction of a totalitarian regime and surveillance state."
+        "description": "A chilling depiction of a totalitarian regime and surveillance state.",
+        "buyUrl": "https://www.amazon.com/s?k=1984+George+Orwell"
     },
     {
         "title": "To Kill a Mockingbird",
@@ -25,7 +26,8 @@
             "Coming-of-age"
         ],
         "image": "mockingbird.jpg",
-        "description": "A powerful story of racial injustice and moral growth in the American South."
+        "description": "A powerful story of racial injustice and moral growth in the American South.",
+        "buyUrl": "https://www.amazon.com/s?k=To+Kill+a+Mockingbird+Harper+Lee"
     },
     {
         "title": "The Great Gatsby",
@@ -39,7 +41,8 @@
             "Love"
         ],
         "image": "gatsby.jpg",
-        "description": "A tale of ambition and loss set in the roaring 1920s."
+        "description": "A tale of ambition and loss set in the roaring 1920s.",
+        "buyUrl": "https://www.amazon.com/s?k=The+Great+Gatsby+F.+Scott+Fitzgerald"
     },
     {
         "title": "Pride and Prejudice",
@@ -53,7 +56,8 @@
             "Marriage"
         ],
         "image": "pride_prejudice.jpg",
-        "description": "A witty commentary on class and relationships in 19th-century England."
+        "description": "A witty commentary on class and relationships in 19th-century England.",
+        "buyUrl": "https://www.amazon.com/s?k=Pride+and+Prejudice+Jane+Austen"
     },
     {
         "title": "The Hobbit",
@@ -64,10 +68,11 @@
         "tags": [
             "Adventure",
             "Dragons",
-            "Hero\u2019s journey"
+            "Hero’s journey"
         ],
         "image": "hobbit.jpg",
-        "description": "A hobbit\u2019s adventurous quest through Middle-earth with dwarves and a wizard."
+        "description": "A hobbit’s adventurous quest through Middle-earth with dwarves and a wizard.",
+        "buyUrl": "https://www.amazon.com/s?k=The+Hobbit+J.R.R.+Tolkien"
     },
     {
         "title": "The Alchemist",
@@ -81,7 +86,8 @@
             "Spirituality"
         ],
         "image": "alchemist.jpg",
-        "description": "A philosophical fable about following your dreams and listening to your heart."
+        "description": "A philosophical fable about following your dreams and listening to your heart.",
+        "buyUrl": "https://www.amazon.com/s?k=The+Alchemist+Paulo+Coelho"
     },
     {
         "title": "Brave New World",
@@ -95,6 +101,7 @@
             "Society"
         ],
         "image": "bravenewworld.jpg",
-        "description": "A disturbing look into a genetically engineered, pleasure-driven society."
+        "description": "A disturbing look into a genetically engineered, pleasure-driven society.",
+        "buyUrl": "https://www.amazon.com/s?k=Brave+New+World+Aldous+Huxley"
     }
 ]

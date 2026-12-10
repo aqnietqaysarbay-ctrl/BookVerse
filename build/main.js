@@ -76,12 +76,22 @@ const authStatus = getElement("#authStatus");
 const authNameField = getElement(".name-field");
 const authTitle = getElement("#authTitle");
 const authSubmit = getElement(".auth-submit");
+const profileModal = getElement("#profileModal");
+const profileName = getElement("#profileName");
+const profileEmail = getElement("#profileEmail");
+const profileStatus = getElement("#profileStatus");
+const profileReading = getElement("#profileReading");
+const profileFinished = getElement("#profileFinished");
+const profileFavorites = getElement("#profileFavorites");
+const signOutButton = getElement("#signOutBtn");
 let books = [];
 let currentSlide = 0;
 let carouselTimer;
 let backendAvailable = true;
 let authMode = "login";
 let currentUser = null;
+// book slug -> "reading" or "finished", for the signed-in user
+const readingStatus = new Map();
 const favorites = new Set(readGuestFavorites());
 function escapeHtml(value) {
     return String(value)
@@ -122,8 +132,8 @@ function readGuestFavorites() {
     }
 }
 function updateAccountButton() {
-    accountButton.textContent = currentUser ? `Sign out (${currentUser.name})` : "Sign in";
-    accountButton.title = currentUser ? `Signed in as ${currentUser.email}. Click to sign out.` : "Sign in or create an account";
+    accountButton.textContent = currentUser ? `My profile (${currentUser.name})` : "Sign in";
+    accountButton.title = currentUser ? `Signed in as ${currentUser.email}. Open your profile.` : "Sign in or create an account";
 }
 function showAuth(mode = "login") {
     setAuthMode(mode);
@@ -178,10 +188,111 @@ async function loadAccountFavorites() {
     [...new Set(accountFavorites)].forEach((id) => favorites.add(id));
     await saveFavorites();
     localStorage.removeItem("bookverse-guest-favorites");
+    await fetchProfile();
+}
+// Loads the profile from the server and remembers the reading status of each book
+async function fetchProfile() {
+    const token = localStorage.getItem("bookverse-token");
+    const response = await fetch("/api/profile", {
+        headers: { Authorization: `Bearer ${token ?? ""}` },
+    });
+    if (!response.ok)
+        throw new Error("Could not load your profile");
+    const data = await response.json();
+    const reading = objectProperty(data, "reading");
+    const finished = objectProperty(data, "finished");
+    const favoriteBooks = objectProperty(data, "favorites");
+    if (!isBookList(reading) || !isBookList(finished) || !isBookList(favoriteBooks)) {
+        throw new Error("Profile response was not valid");
+    }
+    readingStatus.clear();
+    for (const book of reading) {
+        readingStatus.set(bookId(book), "reading");
+    }
+    for (const book of finished) {
+        readingStatus.set(bookId(book), "finished");
+    }
+    return { reading: reading, finished: finished, favorites: favoriteBooks };
+}
+function renderProfileList(container, list, emptyText) {
+    container.replaceChildren();
+    if (list.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "profile-empty";
+        empty.textContent = emptyText;
+        container.append(empty);
+        return;
+    }
+    for (const book of list) {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = book.title;
+        const author = document.createElement("span");
+        author.textContent = book.author;
+        item.append(title, author);
+        item.addEventListener("click", () => {
+            closeProfile();
+            openModal(book);
+        });
+        container.append(item);
+    }
+}
+async function openProfile() {
+    if (!currentUser)
+        return;
+    profileName.textContent = currentUser.name;
+    profileEmail.textContent = currentUser.email;
+    profileStatus.textContent = "Loading your books…";
+    profileModal.classList.add("show");
+    profileModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    try {
+        const profile = await fetchProfile();
+        renderProfileList(profileReading, profile.reading, "You are not reading anything yet.");
+        renderProfileList(profileFinished, profile.finished, "No finished books yet.");
+        renderProfileList(profileFavorites, profile.favorites, "No favorites yet.");
+        profileStatus.textContent = "";
+    }
+    catch (error) {
+        console.error(error);
+        profileStatus.textContent = "Could not load your profile. Try again.";
+    }
+}
+function closeProfile() {
+    profileModal.classList.remove("show");
+    profileModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+}
+// Clicking the same status again removes it
+async function changeReadingStatus(book, status) {
+    const id = bookId(book);
+    const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("bookverse-token") ?? ""}`,
+    };
+    if (readingStatus.get(id) === status) {
+        const response = await fetch(`/api/reading/${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            headers: headers,
+        });
+        if (!response.ok)
+            throw new Error("Could not remove reading status");
+        readingStatus.delete(id);
+        return;
+    }
+    const response = await fetch(`/api/reading/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: headers,
+        body: JSON.stringify({ status: status }),
+    });
+    if (!response.ok)
+        throw new Error("Could not save reading status");
+    readingStatus.set(id, status);
 }
 async function signOut() {
     localStorage.removeItem("bookverse-token");
     currentUser = null;
+    readingStatus.clear();
     favorites.clear();
     readGuestFavorites().forEach((id) => favorites.add(id));
     updateAccountButton();
@@ -348,6 +459,24 @@ function restartCarousel() {
 }
 function openModal(book) {
     const isFavorite = favorites.has(bookId(book));
+    const status = readingStatus.get(bookId(book));
+    let readingLabel = "📖 Start reading";
+    let readingClass = "";
+    if (status === "reading") {
+        readingLabel = "📖 Reading now";
+        readingClass = "active";
+    }
+    let finishedLabel = "✓ Mark as finished";
+    let finishedClass = "";
+    if (status === "finished") {
+        finishedLabel = "✓ Finished";
+        finishedClass = "active";
+    }
+    // Only show links that start with https:// so nothing strange can run
+    let buyLink = "";
+    if (book.buyUrl && book.buyUrl.startsWith("https://")) {
+        buyLink = `<a class="btn btn-light" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">🛒 Buy this book</a>`;
+    }
     modalBox.innerHTML = `
     <div class="modal-cover"><img src="assets/${escapeHtml(book.image)}" alt="${escapeHtml(book.title)} cover"></div>
     <div class="modal-text"><button class="close" type="button" aria-label="Close modal">&times;</button>
@@ -356,6 +485,12 @@ function openModal(book) {
       <div class="detail-list"><div class="detail"><span>Genre</span>${escapeHtml(book.genre)}</div><div class="detail"><span>Year</span>${escapeHtml(book.year)}</div><div class="detail"><span>Rating</span>${escapeHtml(book.rating)} / 5</div><div class="detail"><span>Status</span>${isFavorite ? "Favorite" : "Not saved"}</div></div>
       <div class="tags">${book.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
       <button class="btn btn-primary modal-favorite" type="button">${isFavorite ? "Remove Favorite" : "Add Favorite"}</button>
+      <div class="modal-actions">
+        <button class="btn btn-light modal-reading ${readingClass}" type="button">${readingLabel}</button>
+        <button class="btn btn-light modal-finished ${finishedClass}" type="button">${finishedLabel}</button>
+        ${buyLink}
+      </div>
+      <p class="modal-note" role="status" aria-live="polite"></p>
     </div>`;
     modal.classList.add("show");
     modal.setAttribute("aria-hidden", "false");
@@ -366,6 +501,25 @@ function openModal(book) {
         closeButton.addEventListener("click", closeModal);
     }
     modalBox.querySelector(".modal-favorite")?.addEventListener("click", () => void toggleFavorite(book).then(() => openModal(book)));
+    modalBox.querySelector(".modal-reading")?.addEventListener("click", () => void saveReadingFromModal(book, "reading"));
+    modalBox.querySelector(".modal-finished")?.addEventListener("click", () => void saveReadingFromModal(book, "finished"));
+}
+async function saveReadingFromModal(book, status) {
+    const note = modalBox.querySelector(".modal-note");
+    if (!backendAvailable || !currentUser) {
+        if (note)
+            note.textContent = "Sign in to keep track of what you read.";
+        return;
+    }
+    try {
+        await changeReadingStatus(book, status);
+        openModal(book);
+    }
+    catch (error) {
+        console.error(error);
+        if (note)
+            note.textContent = "Could not save. Please try again.";
+    }
 }
 function closeModal() {
     modal.classList.remove("show");
@@ -459,12 +613,23 @@ document.addEventListener("keydown", (event) => {
         closeModal();
     if (event.key === "Escape" && authModal.classList.contains("show"))
         closeAuth();
+    if (event.key === "Escape" && profileModal.classList.contains("show"))
+        closeProfile();
 });
 accountButton.addEventListener("click", () => {
     if (currentUser)
-        void signOut();
+        void openProfile();
     else
         showAuth("login");
+});
+profileModal.addEventListener("click", (event) => {
+    if (event.target === profileModal)
+        closeProfile();
+});
+profileModal.querySelector(".profile-close")?.addEventListener("click", closeProfile);
+signOutButton.addEventListener("click", () => {
+    closeProfile();
+    void signOut();
 });
 document.querySelectorAll(".auth-tab").forEach((element) => {
     if (!(element instanceof HTMLButtonElement))
