@@ -200,8 +200,8 @@ a {
   border-radius: 16px;
   color: white;
   background:
-    linear-gradient(120deg, rgba(9, 16, 19, 0.92), rgba(15, 118, 110, 0.82)),
-    url("assets/hobbit.jpg") center/cover;
+    radial-gradient(circle at 85% 20%, rgba(217, 164, 65, 0.25), transparent 45%),
+    linear-gradient(120deg, #0b1518, #0f766e);
   box-shadow: var(--shadow);
 }
 

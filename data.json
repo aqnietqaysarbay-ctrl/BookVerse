@@ -1,35 +1,5 @@
 [
     {
-        "title": "1984",
-        "author": "George Orwell",
-        "year": 1949,
-        "genre": "Dystopian",
-        "rating": 4.9,
-        "tags": [
-            "Classic",
-            "Political",
-            "Thought-provoking"
-        ],
-        "image": "1984.jpg",
-        "description": "A chilling depiction of a totalitarian regime and surveillance state.",
-        "buyUrl": "https://www.amazon.com/s?k=1984+George+Orwell"
-    },
-    {
-        "title": "To Kill a Mockingbird",
-        "author": "Harper Lee",
-        "year": 1960,
-        "genre": "Fiction",
-        "rating": 4.8,
-        "tags": [
-            "Justice",
-            "Race",
-            "Coming-of-age"
-        ],
-        "image": "mockingbird.jpg",
-        "description": "A powerful story of racial injustice and moral growth in the American South.",
-        "buyUrl": "https://www.amazon.com/s?k=To+Kill+a+Mockingbird+Harper+Lee"
-    },
-    {
         "title": "The Great Gatsby",
         "author": "F. Scott Fitzgerald",
         "year": 1925,
@@ -58,51 +28,6 @@
         "image": "pride_prejudice.jpg",
         "description": "A witty commentary on class and relationships in 19th-century England.",
         "buyUrl": "https://www.amazon.com/s?k=Pride+and+Prejudice+Jane+Austen"
-    },
-    {
-        "title": "The Hobbit",
-        "author": "J.R.R. Tolkien",
-        "year": 1937,
-        "genre": "Fantasy",
-        "rating": 4.9,
-        "tags": [
-            "Adventure",
-            "Dragons",
-            "Hero’s journey"
-        ],
-        "image": "hobbit.jpg",
-        "description": "A hobbit’s adventurous quest through Middle-earth with dwarves and a wizard.",
-        "buyUrl": "https://www.amazon.com/s?k=The+Hobbit+J.R.R.+Tolkien"
-    },
-    {
-        "title": "The Alchemist",
-        "author": "Paulo Coelho",
-        "year": 1988,
-        "genre": "Philosophical",
-        "rating": 4.5,
-        "tags": [
-            "Dreams",
-            "Journey",
-            "Spirituality"
-        ],
-        "image": "alchemist.jpg",
-        "description": "A philosophical fable about following your dreams and listening to your heart.",
-        "buyUrl": "https://www.amazon.com/s?k=The+Alchemist+Paulo+Coelho"
-    },
-    {
-        "title": "Brave New World",
-        "author": "Aldous Huxley",
-        "year": 1932,
-        "genre": "Science Fiction",
-        "rating": 4.4,
-        "tags": [
-            "Future",
-            "Control",
-            "Society"
-        ],
-        "image": "bravenewworld.jpg",
-        "description": "A disturbing look into a genetically engineered, pleasure-driven society.",
-        "buyUrl": "https://www.amazon.com/s?k=Brave+New+World+Aldous+Huxley"
     },
     {
         "title": "Frankenstein",

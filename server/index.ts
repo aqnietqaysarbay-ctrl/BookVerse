@@ -271,6 +271,9 @@ app.get("/api/books", async (req, res) => {
 
     const result = [];
     for (const book of books) {
+      // Books without chapters cannot be read here, so they are hidden
+      if (book._count.chapters === 0) continue;
+
       result.push({ ...book, chapterCount: book._count.chapters });
     }
 
@@ -291,7 +294,8 @@ app.get("/api/books/:slug", async (req, res) => {
       include: { _count: { select: { chapters: true } } },
     });
 
-    if (!book) {
+    // A book without chapters is hidden, so it is "not found" too
+    if (!book || book._count.chapters === 0) {
       return res.status(404).json({
         error: "Book not found",
       });
@@ -512,6 +516,9 @@ app.get("/api/profile", async (req, res) => {
     let chaptersRead = 0;
 
     for (const item of readings) {
+      // skip hidden books (books without chapters)
+      if (item.book._count.chapters === 0) continue;
+
       const book = {
         ...item.book,
         chapterCount: item.book._count.chapters,
@@ -530,6 +537,9 @@ app.get("/api/profile", async (req, res) => {
 
     const favoriteBooks = [];
     for (const favorite of favorites) {
+      // skip hidden books (books without chapters)
+      if (favorite.book._count.chapters === 0) continue;
+
       favoriteBooks.push({
         ...favorite.book,
         chapterCount: favorite.book._count.chapters,
