@@ -400,31 +400,31 @@ function restartCarousel() {
 function openModal(book) {
     const isFavorite = favorites.has(bookId(book));
     const status = readingStatus.get(bookId(book));
-    let readingLabel = "📖 Start reading";
+    let readingLabel = "Start reading";
     let readingClass = "";
     if (status === "reading") {
-        readingLabel = "📖 Reading now";
+        readingLabel = "Reading now";
         readingClass = "active";
     }
-    let finishedLabel = "✓ Mark as finished";
+    let finishedLabel = "Mark as finished";
     let finishedClass = "";
     if (status === "finished") {
-        finishedLabel = "✓ Finished";
+        finishedLabel = "Finished";
         finishedClass = "active";
     }
     // Only show links that start with https:// so nothing strange can run
     let buyLink = "";
     if (book.buyUrl && book.buyUrl.startsWith("https://")) {
-        buyLink = `<a class="btn btn-light" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">🛒 Buy this book</a>`;
+        buyLink = `<a class="btn btn-light" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">Buy this book</a>`;
     }
     // Free classics open in the reader page. Other books keep the "Start reading" button
     let readingButton = `<button class="btn btn-light modal-reading ${readingClass}" type="button">${readingLabel}</button>`;
-    let readingInfo = `<p class="modal-note">🔒 This book is under copyright, so it cannot be read here.</p>`;
+    let readingInfo = `<p class="modal-note">This book is under copyright, so it cannot be read here.</p>`;
     if (book.chapterCount && book.chapterCount > 0) {
         const chapter = readingChapter.get(bookId(book)) ?? 0;
-        let label = "📖 Read now — free classic";
+        let label = "Read now — free classic";
         if (chapter > 0) {
-            label = `📖 Continue · Chapter ${chapter} of ${book.chapterCount}`;
+            label = `Continue · Chapter ${chapter} of ${book.chapterCount}`;
         }
         const link = `read.html?book=${encodeURIComponent(bookId(book))}&chapter=${Math.max(chapter, 1)}`;
         readingButton = `<a class="btn btn-light active" href="${link}">${label}</a>`;

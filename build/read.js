@@ -141,7 +141,7 @@ async function loadChapter(number) {
         if (prevButton instanceof HTMLButtonElement)
             prevButton.disabled = number === 1;
         if (number === total) {
-            nextButton.textContent = "Finish book ✓";
+            nextButton.textContent = "Finish book";
         }
         else {
             nextButton.textContent = "Next →";
@@ -170,7 +170,7 @@ nextButton.addEventListener("click", async () => {
     }
     // last chapter: mark the book as finished
     if (!signedIn) {
-        readerNote.innerHTML = 'You finished the book! 🎉 <a href="index.html">Sign in</a> to keep it in your profile.';
+        readerNote.innerHTML = 'You finished the book! <a href="index.html">Sign in</a> to keep it in your profile.';
         readerNote.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;

@@ -28,7 +28,13 @@
 
     <main class="page hidden" id="profilePage">
       <section class="profile-hero">
-        <div class="avatar" id="avatar" aria-hidden="true">?</div>
+        <!-- default profile picture: gray circle with a white person -->
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="38" r="17" fill="#ffffff" />
+            <path d="M18 88 C18 66 32 58 50 58 C68 58 82 66 82 88 Z" fill="#ffffff" />
+          </svg>
+        </div>
         <div class="profile-hero-text">
           <p class="eyebrow">Reader profile</p>
           <h1 id="profileName"></h1>
@@ -49,7 +55,7 @@
 
       <section class="section">
         <div class="section-head">
-          <h2>📖 Reading now</h2>
+          <h2>Reading now</h2>
           <span class="count" id="countReading"></span>
         </div>
         <div class="reading-list" id="readingList"></div>
@@ -57,7 +63,7 @@
 
       <section class="section">
         <div class="section-head">
-          <h2>✓ Finished</h2>
+          <h2>Finished</h2>
           <span class="count" id="countFinished"></span>
         </div>
         <div class="shelf" id="finishedList"></div>
@@ -65,7 +71,7 @@
 
       <section class="section">
         <div class="section-head">
-          <h2>♥ Favorites</h2>
+          <h2>Favorites</h2>
           <span class="count" id="countFavorites"></span>
         </div>
         <div class="shelf" id="favoritesList"></div>

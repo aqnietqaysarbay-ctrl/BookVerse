@@ -37,7 +37,7 @@ export function getStars(rating) {
 export function buyLink(book, className) {
     if (!book.buyUrl || !book.buyUrl.startsWith("https://"))
         return "";
-    return `<a class="${className}" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">🛒 Buy</a>`;
+    return `<a class="${className}" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">Buy</a>`;
 }
 export function authHeaders() {
     return {

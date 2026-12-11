@@ -52,7 +52,7 @@ export function getStars(rating: number) {
 // Only links that start with https:// are shown, so nothing strange can run
 export function buyLink(book: Book, className: string) {
   if (!book.buyUrl || !book.buyUrl.startsWith("https://")) return "";
-  return `<a class="${className}" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">🛒 Buy</a>`;
+  return `<a class="${className}" href="${escapeHtml(book.buyUrl)}" target="_blank" rel="noopener noreferrer">Buy</a>`;
 }
 
 export function authHeaders() {

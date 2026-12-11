@@ -207,16 +207,18 @@ a {
 
 .avatar {
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
   width: 104px;
   height: 104px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f3c969, #d69f28 60%, #b4535f);
-  color: #20160a;
-  font-size: 2.8rem;
-  font-weight: 900;
+  overflow: hidden;
+  background: #9b9b9b;
   border: 4px solid rgba(255, 255, 255, 0.35);
+}
+
+.avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .profile-hero-text {
@@ -568,11 +570,12 @@ a {
 }
 
 .reader h1::after {
-  content: "❦";
+  content: "";
   display: block;
-  margin-top: 10px;
-  font-size: 1.2rem;
-  color: var(--gold);
+  width: 48px;
+  height: 2px;
+  margin: 16px auto 0;
+  background: var(--gold);
 }
 
 .chapter-text {

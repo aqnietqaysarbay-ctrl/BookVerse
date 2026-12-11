@@ -97,7 +97,7 @@ function renderReading(list: ReadingBook[]) {
           ${progress}
           <div class="card-actions">
             ${readButton}
-            <button class="btn btn-outline btn-small finish-btn" type="button" data-slug="${escapeHtml(book.slug)}" data-total="${book.chapterCount}">✓ Mark finished</button>
+            <button class="btn btn-outline btn-small finish-btn" type="button" data-slug="${escapeHtml(book.slug)}" data-total="${book.chapterCount}">Mark finished</button>
             ${buyLink(book, "btn btn-outline btn-small")}
           </div>
         </div>
@@ -117,7 +117,7 @@ function renderShelf(container: HTMLElement, list: Book[], badge: string, badgeC
   for (const book of list) {
     let readButton = "";
     if (book.chapterCount > 0) {
-      readButton = `<a class="btn btn-primary btn-small" href="${readerLink(book, 1)}">📖 Read</a>`;
+      readButton = `<a class="btn btn-primary btn-small" href="${readerLink(book, 1)}">Read</a>`;
     }
 
     html += `
@@ -173,11 +173,10 @@ async function loadProfile() {
     }
 
     // header
-    getElement("#avatar").textContent = name.charAt(0).toUpperCase();
     getElement("#profileName").textContent = name;
-    getElement("#profileEmail").textContent = "✉ " + email;
+    getElement("#profileEmail").textContent = email;
     const since = new Date(createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" });
-    getElement("#profileSince").textContent = "📅 Member since " + since;
+    getElement("#profileSince").textContent = "Member since " + since;
 
     // stats
     getElement("#statReading").textContent = String(reading.length);
@@ -190,8 +189,8 @@ async function loadProfile() {
     getElement("#countFavorites").textContent = countText(favorites.length);
 
     renderReading(reading);
-    renderShelf(finishedList, finished, "✓ Finished", "", "No finished books yet.");
-    renderShelf(favoritesList, favorites, "♥ Favorite", "badge-love", "No favorites yet.");
+    renderShelf(finishedList, finished, "Finished", "", "No finished books yet.");
+    renderShelf(favoritesList, favorites, "Favorite", "badge-love", "No favorites yet.");
 
     profileMessage.classList.add("hidden");
     profilePage.classList.remove("hidden");
