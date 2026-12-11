@@ -103,5 +103,95 @@
         "image": "bravenewworld.jpg",
         "description": "A disturbing look into a genetically engineered, pleasure-driven society.",
         "buyUrl": "https://www.amazon.com/s?k=Brave+New+World+Aldous+Huxley"
+    },
+    {
+        "title": "Frankenstein",
+        "author": "Mary Shelley",
+        "year": 1818,
+        "genre": "Horror",
+        "rating": 4.0,
+        "tags": [
+            "Science",
+            "Monster",
+            "Classic"
+        ],
+        "image": "frankenstein.svg",
+        "description": "A young scientist creates life and must face the creature he abandoned.",
+        "buyUrl": "https://www.amazon.com/s?k=Frankenstein+Mary+Shelley"
+    },
+    {
+        "title": "Dracula",
+        "author": "Bram Stoker",
+        "year": 1897,
+        "genre": "Horror",
+        "rating": 4.0,
+        "tags": [
+            "Vampires",
+            "Gothic",
+            "Classic"
+        ],
+        "image": "dracula.svg",
+        "description": "Letters and diaries tell how a group of friends hunts the vampire Count Dracula.",
+        "buyUrl": "https://www.amazon.com/s?k=Dracula+Bram+Stoker"
+    },
+    {
+        "title": "The Adventures of Sherlock Holmes",
+        "author": "Arthur Conan Doyle",
+        "year": 1892,
+        "genre": "Mystery",
+        "rating": 4.3,
+        "tags": [
+            "Detective",
+            "London",
+            "Short stories"
+        ],
+        "image": "sherlock.svg",
+        "description": "Twelve cases of the famous detective Sherlock Holmes and his friend Dr. Watson.",
+        "buyUrl": "https://www.amazon.com/s?k=Adventures+of+Sherlock+Holmes+Conan+Doyle"
+    },
+    {
+        "title": "Alice in Wonderland",
+        "author": "Lewis Carroll",
+        "year": 1865,
+        "genre": "Fantasy",
+        "rating": 4.0,
+        "tags": [
+            "Adventure",
+            "Dream",
+            "Classic"
+        ],
+        "image": "alice.svg",
+        "description": "Alice follows a white rabbit down a hole into a strange and funny world.",
+        "buyUrl": "https://www.amazon.com/s?k=Alice+in+Wonderland+Lewis+Carroll"
+    },
+    {
+        "title": "Little Women",
+        "author": "Louisa May Alcott",
+        "year": 1868,
+        "genre": "Classic",
+        "rating": 4.1,
+        "tags": [
+            "Family",
+            "Sisters",
+            "Growing up"
+        ],
+        "image": "littlewomen.svg",
+        "description": "Four sisters, Meg, Jo, Beth and Amy, grow up together during hard times.",
+        "buyUrl": "https://www.amazon.com/s?k=Little+Women+Louisa+May+Alcott"
+    },
+    {
+        "title": "Jane Eyre",
+        "author": "Charlotte Brontë",
+        "year": 1847,
+        "genre": "Romance",
+        "rating": 4.2,
+        "tags": [
+            "Gothic",
+            "Independence",
+            "Love"
+        ],
+        "image": "janeeyre.svg",
+        "description": "An orphan becomes a governess at Thornfield Hall and falls in love with its secretive owner.",
+        "buyUrl": "https://www.amazon.com/s?k=Jane+Eyre+Charlotte+Bronte"
     }
 ]

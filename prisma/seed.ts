@@ -16,6 +16,43 @@ const bookSchema = z.object({
   buyUrl: z.url().optional(),
 });
 
+// Splits a book text file into chapters.
+// Every chapter starts with a line like "## Chapter 12" or "## Chapter 12: The Pool of Tears"
+// The words after ":" become the chapter title, otherwise the title is "Chapter 12"
+function splitChapters(bookText: string) {
+  const chapters = [];
+  let title = "";
+  let lines: string[] = [];
+
+  for (const line of bookText.split("\n")) {
+    const heading = line.match(/^## Chapter (\d+)(: (.+))?\s*$/);
+
+    // A normal text line belongs to the chapter we are reading now
+    if (!heading) {
+      lines.push(line);
+      continue;
+    }
+
+    // A new heading: save the chapter before it (if there was one)
+    if (title !== "") {
+      chapters.push({ title: title, content: lines.join("\n").trim() });
+    }
+
+    title = "Chapter " + heading[1];
+    if (heading[3]) {
+      title = heading[3].trim();
+    }
+    lines = [];
+  }
+
+  // Save the last chapter of the book
+  if (title !== "") {
+    chapters.push({ title: title, content: lines.join("\n").trim() });
+  }
+
+  return chapters;
+}
+
 async function main() {
   const text = await readFile("data.json", "utf8");
   const result = z.array(bookSchema).safeParse(JSON.parse(text));
@@ -45,7 +82,16 @@ async function main() {
 
   // Public-domain books from Project Gutenberg that can be read on the site
   // The text files are in prisma/books, one file per book slug
-  const readableBooks = ["pride-and-prejudice", "the-great-gatsby"];
+  const readableBooks = [
+    "pride-and-prejudice",
+    "the-great-gatsby",
+    "frankenstein",
+    "dracula",
+    "the-adventures-of-sherlock-holmes",
+    "alice-in-wonderland",
+    "little-women",
+    "jane-eyre",
+  ];
 
   for (const slug of readableBooks) {
     const book = await prisma.book.findUnique({ where: { slug: slug } });
@@ -55,22 +101,17 @@ async function main() {
     }
 
     const bookText = await readFile("prisma/books/" + slug + ".txt", "utf8");
-
-    // Every chapter starts with a line like "## Chapter 12"
-    const parts = bookText.split(/^## Chapter \d+\s*$/m);
+    const parts = splitChapters(bookText);
 
     const chapters = [];
     let number = 0;
     for (const part of parts) {
-      const content = part.trim();
-      if (content === "") continue;
-
       number++;
       chapters.push({
         bookId: book.id,
         number: number,
-        title: "Chapter " + number,
-        content: content,
+        title: part.title,
+        content: part.content,
       });
     }
 

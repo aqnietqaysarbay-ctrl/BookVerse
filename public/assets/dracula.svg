@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<rect width="600" height="900" fill="#3d0b10"/>
+<rect x="30" y="30" width="540" height="840" fill="none" stroke="#e9cfa3" stroke-width="3"/>
+<rect x="44" y="44" width="512" height="812" fill="none" stroke="#e9cfa3" stroke-width="1" opacity="0.6"/>
+<text x="300" y="130" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="5" fill="#e9cfa3">BRAM STOKER</text>
+<line x1="250" y1="160" x2="350" y2="160" stroke="#e9cfa3" stroke-width="2"/>
+<circle cx="300" cy="350" r="78" fill="#e9cfa3"/><circle cx="332" cy="330" r="70" fill="#3d0b10"/>
+<text x="300" y="600" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="bold" letter-spacing="3" fill="#e9cfa3">DRACULA</text>
+<line x1="250" y1="790" x2="350" y2="790" stroke="#e9cfa3" stroke-width="2"/>
+<text x="300" y="830" text-anchor="middle" font-family="Georgia, serif" font-size="18" letter-spacing="4" fill="#e9cfa3" opacity="0.8">BOOKVERSE CLASSICS</text>
+</svg>

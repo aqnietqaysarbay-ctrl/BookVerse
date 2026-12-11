@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+<rect width="600" height="900" fill="#f2e4c4"/>
+<rect x="30" y="30" width="540" height="840" fill="none" stroke="#a3322c" stroke-width="3"/>
+<rect x="44" y="44" width="512" height="812" fill="none" stroke="#a3322c" stroke-width="1" opacity="0.6"/>
+<text x="300" y="130" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="5" fill="#a3322c">LEWIS CARROLL</text>
+<line x1="250" y1="160" x2="350" y2="160" stroke="#a3322c" stroke-width="2"/>
+<path d="M300 440 C210 370 230 290 270 290 C290 290 300 305 300 320 C300 305 310 290 330 290 C370 290 390 370 300 440 Z" fill="#a3322c"/>
+<text x="300" y="570" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="bold" letter-spacing="3" fill="#a3322c">ALICE</text><text x="300" y="632" text-anchor="middle" font-family="Georgia, serif" font-size="40" font-weight="bold" letter-spacing="3" fill="#a3322c">IN WONDERLAND</text>
+<line x1="250" y1="790" x2="350" y2="790" stroke="#a3322c" stroke-width="2"/>
+<text x="300" y="830" text-anchor="middle" font-family="Georgia, serif" font-size="18" letter-spacing="4" fill="#a3322c" opacity="0.8">BOOKVERSE CLASSICS</text>
+</svg>
