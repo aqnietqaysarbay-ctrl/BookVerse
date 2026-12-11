@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reading · BookVerse</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="chip" href="index.html">← <span class="hide-small">Library</span></a>
+        <div class="reader-title">
+          <strong id="bookTitle">BookVerse</strong>
+          <span id="chapterLabel"></span>
+        </div>
+        <nav class="topbar-links">
+          <button class="chip" id="smallerBtn" type="button" aria-label="Smaller text">A−</button>
+          <button class="chip" id="biggerBtn" type="button" aria-label="Bigger text">A+</button>
+          <a class="chip hide-small" href="profile.html">Profile</a>
+          <button class="chip" id="darkModeBtn" type="button">Dark Mode</button>
+        </nav>
+      </div>
+      <div class="reader-progress"><div id="progressBar" style="width: 0%"></div></div>
+    </header>
+
+    <p class="reader-note hidden" id="readerNote"></p>
+
+    <!-- shown for books that cannot be read here, or on errors -->
+    <section class="message-box hidden" id="readerMessage">
+      <img id="messageCover" class="hidden" alt="" />
+      <h1 id="messageTitle"></h1>
+      <p id="messageText"></p>
+      <div class="card-actions" id="messageActions"></div>
+    </section>
+
+    <article class="reader hidden" id="reader">
+      <p class="reader-book" id="readerBook"></p>
+      <h1 id="chapterTitle"></h1>
+      <div class="chapter-text" id="chapterText"></div>
+    </article>
+
+    <nav class="reader-nav hidden" id="readerNav">
+      <button class="btn btn-outline" id="prevBtn" type="button">← Previous</button>
+      <select id="chapterSelect" aria-label="Choose a chapter"></select>
+      <button class="btn btn-primary" id="nextBtn" type="button">Next →</button>
+    </nav>
+
+    <script type="module" src="build/read.js"></script>
+  </body>
+</html>

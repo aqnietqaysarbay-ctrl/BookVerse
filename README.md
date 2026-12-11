@@ -28,5 +28,17 @@ Go Live serves static files and cannot run the API or TypeScript source. The gen
 - `GET /api/books/:slug` — get a book by its title slug, for example `the-hobbit`
 - `GET /api/favorites` — get the signed-in user's favorite book IDs
 - `PUT /api/favorites` — save `{ "favorites": ["1984"] }` for the signed-in user
+- `GET /api/books/:slug/chapters/:number` — one chapter of a free classic (Pride and Prejudice, The Great Gatsby)
+- `GET /api/profile` — the signed-in user's profile: stats, reading now (with chapter), finished, favorites
+- `PUT /api/reading/:slug` — save `{ "status": "reading", "chapter": 5 }` (status is `reading` or `finished`)
+- `DELETE /api/reading/:slug` — remove a book from the reading list
+
+## Pages
+
+- `index.html` — the library
+- `profile.html` — the reader profile
+- `read.html?book=pride-and-prejudice&chapter=1` — the book reader
+
+The full texts in `prisma/books` are public-domain books from Project Gutenberg. `npm run db:seed` splits them into chapters and saves them in the `Chapter` table.
 
 Passwords are hashed with bcrypt. The database schema is in `prisma/schema.prisma`.

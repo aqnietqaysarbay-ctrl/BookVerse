@@ -9,7 +9,7 @@
     "dev:client": "npm run build:frontend && vite",
     "build": "npm run build:frontend && tsc -p tsconfig.server.json && vite build",
     "start": "node dist/server/index.js",
-    "build:frontend": "tsc src/main.ts --target ES2022 --module ESNext --lib ES2022,DOM,DOM.Iterable --skipLibCheck --outDir build",
+    "build:frontend": "tsc src/main.ts src/profile.ts src/read.ts --target ES2022 --module ESNext --lib ES2022,DOM,DOM.Iterable --skipLibCheck --outDir build",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

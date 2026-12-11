@@ -53,6 +53,12 @@ const favoritesSchema = z.object({
 
 const readingSchema = z.object({
   status: z.enum(["reading", "finished"], "Status must be reading or finished"),
+  // the last chapter the user opened (optional)
+  chapter: z
+    .number("Chapter must be a number")
+    .int("Chapter must be a whole number")
+    .min(0, "Chapter cannot be negative")
+    .optional(),
 });
 
 
@@ -259,9 +265,16 @@ app.get("/api/books", async (req, res) => {
     const books = await prisma.book.findMany({
       where: where,
       orderBy: { id: "asc" },
+      // _count tells how many chapters each book has (0 = cannot be read here)
+      include: { _count: { select: { chapters: true } } },
     });
 
-    res.status(200).json(books);
+    const result = [];
+    for (const book of books) {
+      result.push({ ...book, chapterCount: book._count.chapters });
+    }
+
+    res.status(200).json(result);
   } catch (error) {
     console.error("GET BOOKS ERROR:", error);
     res.status(500).json({
@@ -275,6 +288,7 @@ app.get("/api/books/:slug", async (req, res) => {
   try {
     const book = await prisma.book.findUnique({
       where: { slug: req.params.slug },
+      include: { _count: { select: { chapters: true } } },
     });
 
     if (!book) {
@@ -283,11 +297,75 @@ app.get("/api/books/:slug", async (req, res) => {
       });
     }
 
-    res.status(200).json(book);
+    res.status(200).json({ ...book, chapterCount: book._count.chapters });
   } catch (error) {
     console.error("GET BOOK ERROR:", error);
     res.status(500).json({
       error: "Could not load this book",
+    });
+  }
+});
+
+////////// GET ONE CHAPTER
+app.get("/api/books/:slug/chapters/:number", async (req, res) => {
+  try {
+    const number = Number(req.params.number);
+
+    if (!Number.isInteger(number) || number < 1) {
+      return res.status(400).json({
+        error: "Chapter number must be 1 or more",
+      });
+    }
+
+    const book = await prisma.book.findUnique({
+      where: { slug: req.params.slug },
+    });
+
+    if (!book) {
+      return res.status(404).json({
+        error: "Book not found",
+      });
+    }
+
+    const total = await prisma.chapter.count({
+      where: { bookId: book.id },
+    });
+
+    if (total === 0) {
+      return res.status(404).json({
+        error: "This book is under copyright and cannot be read here",
+      });
+    }
+
+    const chapter = await prisma.chapter.findUnique({
+      where: {
+        bookId_number: { bookId: book.id, number: number },
+      },
+    });
+
+    if (!chapter) {
+      return res.status(404).json({
+        error: "Chapter not found",
+      });
+    }
+
+    res.status(200).json({
+      book: {
+        slug: book.slug,
+        title: book.title,
+        author: book.author,
+        image: book.image,
+        buyUrl: book.buyUrl,
+      },
+      number: chapter.number,
+      title: chapter.title,
+      content: chapter.content,
+      total: total,
+    });
+  } catch (error) {
+    console.error("GET CHAPTER ERROR:", error);
+    res.status(500).json({
+      error: "Could not load this chapter",
     });
   }
 });
@@ -401,6 +479,7 @@ app.get("/api/profile", async (req, res) => {
         id: true,
         name: true,
         email: true,
+        createdAt: true,
       },
     });
 
@@ -410,36 +489,61 @@ app.get("/api/profile", async (req, res) => {
       });
     }
 
+    // load each book together with how many chapters it has
+    const bookWithCount = {
+      include: { _count: { select: { chapters: true } } },
+    };
+
     const readings = await prisma.reading.findMany({
       where: { userId: userID },
-      include: { book: true },
+      include: { book: bookWithCount },
       orderBy: { updatedAt: "desc" },
     });
 
     const favorites = await prisma.favorite.findMany({
       where: { userId: userID },
-      include: { book: true },
+      include: { book: bookWithCount },
       orderBy: { createdAt: "desc" },
     });
 
-    // Split the readings into two lists
+    // Split the readings into two lists and count the chapters read
     const reading = [];
     const finished = [];
+    let chaptersRead = 0;
+
     for (const item of readings) {
+      const book = {
+        ...item.book,
+        chapterCount: item.book._count.chapters,
+        chapter: item.chapter,
+        updatedAt: item.updatedAt,
+      };
+
       if (item.status === "finished") {
-        finished.push(item.book);
+        finished.push(book);
+        chaptersRead = chaptersRead + book.chapterCount;
       } else {
-        reading.push(item.book);
+        reading.push(book);
+        chaptersRead = chaptersRead + item.chapter;
       }
     }
 
     const favoriteBooks = [];
     for (const favorite of favorites) {
-      favoriteBooks.push(favorite.book);
+      favoriteBooks.push({
+        ...favorite.book,
+        chapterCount: favorite.book._count.chapters,
+      });
     }
 
     res.status(200).json({
       user: user,
+      stats: {
+        reading: reading.length,
+        finished: finished.length,
+        favorites: favoriteBooks.length,
+        chaptersRead: chaptersRead,
+      },
       reading: reading,
       finished: finished,
       favorites: favoriteBooks,
@@ -466,8 +570,9 @@ app.put("/api/reading/:slug", async (req, res) => {
     const result = readingSchema.safeParse(req.body);
 
     if (!result.success) {
+      // show the first problem Zod found, for example "Chapter must be a number"
       return res.status(400).json({
-        error: "Status must be reading or finished",
+        error: result.error.issues[0].message,
         errors: result.error.issues,
       });
     }
@@ -492,6 +597,19 @@ app.put("/api/reading/:slug", async (req, res) => {
       });
     }
 
+    // the chapter cannot be bigger than the number of chapters in the book
+    const total = await prisma.chapter.count({
+      where: { bookId: book.id },
+    });
+
+    const chapter = result.data.chapter;
+
+    if (chapter !== undefined && chapter > total) {
+      return res.status(400).json({
+        error: "This book has only " + total + " chapters",
+      });
+    }
+
     // upsert = change the status if this book is already in the list,
     // or add a new row if it is not
     const reading = await prisma.reading.upsert({
@@ -500,17 +618,20 @@ app.put("/api/reading/:slug", async (req, res) => {
       },
       update: {
         status: result.data.status,
+        chapter: chapter,
       },
       create: {
         userId: userID,
         bookId: book.id,
         status: result.data.status,
+        chapter: chapter,
       },
     });
 
     res.status(200).json({
       slug: book.slug,
       status: reading.status,
+      chapter: reading.chapter,
     });
   } catch (error) {
     console.error("SAVE READING ERROR:", error);

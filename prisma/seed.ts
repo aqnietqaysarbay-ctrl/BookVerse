@@ -42,6 +42,46 @@ async function main() {
   }
 
   console.log("Added " + books.length + " books to PostgreSQL.");
+
+  // Public-domain books from Project Gutenberg that can be read on the site
+  // The text files are in prisma/books, one file per book slug
+  const readableBooks = ["pride-and-prejudice", "the-great-gatsby"];
+
+  for (const slug of readableBooks) {
+    const book = await prisma.book.findUnique({ where: { slug: slug } });
+    if (!book) {
+      console.error("Book not found for chapters:", slug);
+      continue;
+    }
+
+    const bookText = await readFile("prisma/books/" + slug + ".txt", "utf8");
+
+    // Every chapter starts with a line like "## Chapter 12"
+    const parts = bookText.split(/^## Chapter \d+\s*$/m);
+
+    const chapters = [];
+    let number = 0;
+    for (const part of parts) {
+      const content = part.trim();
+      if (content === "") continue;
+
+      number++;
+      chapters.push({
+        bookId: book.id,
+        number: number,
+        title: "Chapter " + number,
+        content: content,
+      });
+    }
+
+    // Replace the old chapters of this book with the new ones in one step
+    await prisma.$transaction([
+      prisma.chapter.deleteMany({ where: { bookId: book.id } }),
+      prisma.chapter.createMany({ data: chapters }),
+    ]);
+
+    console.log("Added " + chapters.length + " chapters to " + book.title + ".");
+  }
 }
 
 main()
